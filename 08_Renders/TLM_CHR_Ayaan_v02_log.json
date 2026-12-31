@@ -1,0 +1,32 @@
+{
+ "fail": [],
+ "Eyes": "high-poly.mhclo",
+ "Eyebrows": "eyebrow001.mhclo",
+ "Eyelashes": "eyelashes01.mhclo",
+ "Hair": "short01.mhclo",
+ "Clothes": "shoes05.mhclo",
+ "iris": [
+  "EnhancedEye/IrisMajorColor",
+  "EnhancedEye/IrisMinorColor",
+  "EnhancedEye/IrisSection4Color"
+ ],
+ "tinted": [
+  "Ayaan.male_casualsuit06"
+ ],
+ "arm_L": [
+  0.5036849975585938,
+  1,
+  1
+ ],
+ "arm_R": [
+  0.5036849975585938,
+  1,
+  -1
+ ],
+ "height_m": 0.935,
+ "times": {
+  "full_front": 12.2,
+  "full_34": 12.6,
+  "face": 18.7
+ }
+}
