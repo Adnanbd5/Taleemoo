@@ -25,3 +25,10 @@ File: 02_Characters/Ayaan/TLM_CHR_Ayaan_rig_v01.blend (built by 12_Scripts/ayaan
 - Face dials (custom properties on Ayaan_rig): mouth_smile_big, mouth_frown, mouth_flat, mouth_sheepish, mouth_open_wide, mouth_open_o, brow_raise_L/R, brow_worried, brow_frown, lid_close_L/R.
 - Expression presets saved as actions marked as assets: TLM_Ayaan_EXP_neutral, happy, excited, curious, surprised, sad, sheepish, laughing, sleepy.
 - Known issue: "laughing" closed eyes show a ring; needs a proper closed-eye shape.
+
+## Rig v02 (31 Dec 2026)
+File: 02_Characters/Ayaan/TLM_CHR_Ayaan_rig_v02.blend (12_Scripts/ayaan_rig_v02.py). Supersedes rig v01.
+- New dial eye_happy_closed: closed happy eyes (^ ^). Laughing now uses it.
+- Open mouth shows teeth and tongue.
+- Body pose presets (actions marked as assets): TLM_Ayaan_POSE_wave, TLM_Ayaan_POSE_dua, TLM_Ayaan_POSE_walk.
+- Known issues: closed-eye lids show a faint round outline; dua palms face outwards rather than up; panjabi skirt does not follow the legs (blocks sitting poses).

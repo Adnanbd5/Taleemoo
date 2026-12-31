@@ -1,0 +1,14 @@
+{
+ "exp_neutral": 4.8,
+ "exp_happy": 4.6,
+ "exp_excited": 4.6,
+ "exp_curious": 4.6,
+ "exp_surprised": 4.6,
+ "exp_sad": 4.6,
+ "exp_sheepish": 4.7,
+ "exp_laughing": 4.6,
+ "exp_sleepy": 4.6,
+ "pose_wave": 13.9,
+ "pose_dua": 13.1,
+ "pose_walk": 12.9
+}
