@@ -6,3 +6,9 @@ secrets*
 *.blend1
 *.tmp
 .DS_Store
+# Large media stays on the Mac until Git LFS upload works
+06_Audio/**/*.mp3
+06_Audio/**/*.wav
+07_Episodes/**/frames/
+*.blend
+*.mp4
