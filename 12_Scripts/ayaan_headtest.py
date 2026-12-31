@@ -1,0 +1,202 @@
+# Taleemoo: Ayaan 3D head test v01 (look and render-time test, not final model).
+# Run: blender -b --factory-startup -P ayaan_headtest.py
+import bpy, bmesh, math, os, time, json
+from mathutils import Vector
+
+ROOT = os.path.expanduser('~/Movies/Taleemoo')
+BLEND = ROOT + '/02_Characters/Ayaan/TLM_CHR_Ayaan_headtest_v01.blend'
+REN = ROOT + '/08_Renders/'
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene; col = sc.collection
+
+def lin(h):
+    h = h.lstrip('#'); c = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
+    return tuple((x/12.92 if x <= 0.04045 else ((x+0.055)/1.055)**2.4) for x in c) + (1.0,)
+
+def mat(name, c, rough=.5, sss=0, ssr=.02, coat=0, sheen=0, bump=0, bscale=200):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']; I = b.inputs
+    I['Base Color'].default_value = lin(c); I['Roughness'].default_value = rough
+    I['Subsurface Weight'].default_value = sss; I['Subsurface Scale'].default_value = ssr
+    I['Subsurface Radius'].default_value = (1, .45, .3)
+    I['Coat Weight'].default_value = coat; I['Coat Roughness'].default_value = .04
+    I['Sheen Weight'].default_value = sheen
+    if bump:
+        tc = nt.nodes.new('ShaderNodeTexCoord'); n = nt.nodes.new('ShaderNodeTexNoise')
+        n.inputs['Scale'].default_value = bscale; n.inputs['Detail'].default_value = 4
+        bu = nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = bump; bu.inputs['Distance'].default_value = .002
+        nt.links.new(tc.outputs['Object'], n.inputs['Vector']); nt.links.new(n.outputs[0], bu.inputs['Height']); nt.links.new(bu.outputs[0], I['Normal'])
+    return m
+
+def cornea_mat():
+    m = bpy.data.materials.new('cornea'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; N.clear()
+    o = N.new('ShaderNodeOutputMaterial'); mx = N.new('ShaderNodeMixShader'); t = N.new('ShaderNodeBsdfTransparent')
+    g = N.new('ShaderNodeBsdfPrincipled'); g.inputs['Roughness'].default_value = 0.02
+    g.inputs['Transmission Weight'].default_value = 1.0; g.inputs['IOR'].default_value = 1.4
+    fr = N.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.6
+    L = nt.links.new; L(fr.outputs[0], mx.inputs[0]); L(t.outputs[0], mx.inputs[1]); L(g.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0])
+    return m
+
+SKIN = mat('skin', '#E2A574', .5, sss=.25, ssr=.02, sheen=.1)
+SKIN_D = mat('skin_dark', '#D8925E', .5, sss=.25, ssr=.02)
+SCLERA = mat('sclera', '#FBF7F2', .3, sss=.1)
+IRIS = mat('iris', '#6E3F1C', .3, coat=.5)
+PUPIL = mat('pupil', '#120A06', .3)
+CORNEA = cornea_mat()
+LASH = mat('lash', '#2A1810', .5)
+BROW = mat('brow', '#3A2216', .6)
+LIP = mat('mouth_line', '#8A3424', .5)
+BLUSH = mat('blush', '#F08A7A', .6, sss=.3)
+HAIR = mat('hair', '#3A2216', .42, coat=.15, sheen=.35, bump=.3, bscale=400)
+TEAL = mat('teal_top', '#0F6E73', .7, sheen=.5, bump=.15, bscale=300)
+TEAL_D = mat('teal_trim', '#0A5257', .6, sheen=.4)
+
+def smooth(o):
+    for p in o.data.polygons: p.use_smooth = True
+
+def sphere(name, loc, scale, m, seg=64, ring=32, quat=None):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=ring, radius=1, location=loc)
+    o = bpy.context.active_object; o.name = name; o.scale = scale
+    if quat is not None:
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = quat
+    o.data.materials.append(m); smooth(o); return o
+
+def tube(name, pts, radii, bev, m):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = bev
+    cu.bevel_resolution = 6; cu.use_fill_caps = True; cu.resolution_u = 16
+    sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
+    for bp, p, r in zip(sp.bezier_points, pts, radii):
+        bp.co = p; bp.handle_left_type = bp.handle_right_type = 'AUTO'; bp.radius = r
+    o = bpy.data.objects.new(name, cu); col.objects.link(o); cu.materials.append(m); return o
+
+# ---------- head: soft, rounded, chubby cheeks
+HC = Vector((0, 0, 0.82)); R = 0.2
+bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=96, radius=1)
+head = bpy.context.active_object; head.name = 'Ayaan_head'
+for v in head.data.vertices:
+    x, y, z = v.co
+    w = 1 + 0.08 * max(0, -z) + 0.03 * max(0, z)
+    cheek = math.exp(-((z + 0.3) ** 2) / 0.06) * max(0, -y) ** 2 * 0.10
+    jaw = 1 - 0.10 * max(0, -z - 0.55)
+    v.co = Vector((x * w * (1 + cheek) * jaw, y * 0.93 * (1 + cheek * 0.6), z * 0.96)) * R + HC
+smooth(head); head.data.materials.append(SKIN)
+bpy.context.view_layer.update()
+
+def surf(dx, dy, dz):
+    d = Vector((dx, dy, dz)).normalized()
+    ok, loc, nor, _ = head.ray_cast(HC + d * 0.6, -d)
+    return loc, nor
+
+# ---------- eyes, lids, lashes, brows
+for s in (-1, 1):
+    p, n = surf(0.36 * s, -1, -0.02)
+    r = 0.05; c = p - n * 0.022
+    g = (n + Vector((0, -1.6, 0)) + Vector((-s * 0.15, 0, 0))).normalized()
+    q = Vector((0, 0, 1)).rotation_difference(g)
+    sphere('eye_sclera', c, (r, r, r), SCLERA)
+    sphere('eye_iris', c + g * (r - 0.010), (0.031, 0.031, 0.012), IRIS, quat=q)
+    sphere('eye_pupil', c + g * (r - 0.0085), (0.016, 0.016, 0.0115), PUPIL, quat=q)
+    sphere('eye_cornea', c, (r + 0.0015,) * 3, CORNEA)
+    lr = r + 0.003
+    lid = sphere('lid_upper', c, (lr,) * 3, SKIN, seg=64, ring=48)
+    bm = bmesh.new(); bm.from_mesh(lid.data)
+    kill = [v for v in bm.verts if v.co.z * lr < 0.022 or v.co.dot(n) < -0.35]
+    bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(lid.data); bm.free()
+    lid.modifiers.new('sol', 'SOLIDIFY').thickness = 0.003
+    h = 0.022; rho = math.sqrt((r + 0.004) ** 2 - h ** 2)
+    nxy = Vector((n.x, n.y, 0)).normalized(); perp = Vector((-nxy.y, nxy.x, 0))
+    pts = [c + (math.cos(math.radians(a)) * nxy + math.sin(math.radians(a)) * perp) * rho + Vector((0, 0, h)) for a in range(-75, 80, 15)]
+    tube('lash_line', pts, [0.3] + [1] * (len(pts) - 2) + [0.3], 0.0035, LASH)
+    bpts = []
+    for t in (0.15, 0.29, 0.43, 0.58):
+        bl, bn = surf(s * t, -1, 0.27 + 0.05 * math.sin(math.pi * (t - 0.15) / 0.43))
+        bpts.append(bl + bn * 0.006)
+    tube('brow', bpts, [0.5, 1, 1, 0.4], 0.0075, BROW)
+    bl, bn = surf(0.55 * s, -1, -0.24)
+    sphere('blush', bl - bn * 0.002, (0.03, 0.024, 0.004), BLUSH, quat=Vector((0, 0, 1)).rotation_difference(bn))
+    sphere('ear', HC + Vector((0.205 * s, 0.005, -0.02)), (0.028, 0.022, 0.042), SKIN)
+
+# ---------- nose and warm smile
+nl, nn = surf(0, -1, -0.2)
+sphere('nose', nl + nn * 0.004, (0.02, 0.015, 0.014), SKIN_D)
+mpts = []
+for x in (-0.2, -0.13, -0.065, 0, 0.065, 0.13, 0.2):
+    ml, mn = surf(x, -1, -0.40 + 0.09 * (x / 0.2) ** 2)
+    mpts.append(ml + mn * 0.002)
+tube('smile', mpts, [0.4, 0.9, 1, 1, 1, 0.9, 0.4], 0.0045, LIP)
+
+# ---------- hair cap and one soft curved tuft
+hm = head.data.copy(); hair = bpy.data.objects.new('hair_cap', hm); col.objects.link(hair)
+bm = bmesh.new(); bm.from_mesh(hm); kill = []
+for v in bm.verts:
+    rel = v.co - HC; d = rel.normalized(); v.co = HC + rel * 1.035
+    if d.z < 0.22 + 0.35 * max(0, -d.y) - 0.5 * max(0, d.y): kill.append(v)
+bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(hm); bm.free()
+hm.materials.clear(); hm.materials.append(HAIR)
+hair.modifiers.new('sol', 'SOLIDIFY').thickness = 0.008
+top, tn = surf(0, -0.25, 1)
+tp = [top - tn * 0.01, top + Vector((0, -0.015, 0.045)), top + Vector((0.025, -0.05, 0.075)), top + Vector((0.06, -0.075, 0.065)), top + Vector((0.075, -0.07, 0.04))]
+tube('hair_tuft', tp, [1, 0.85, 0.65, 0.4, 0.12], 0.026, HAIR)
+
+# ---------- neck and deep teal top
+bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.08, location=(0, 0, 0.655)); neck = bpy.context.active_object; neck.data.materials.append(SKIN); smooth(neck)
+sphere('torso', (0, 0, 0.5), (0.135, 0.105, 0.155), TEAL)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.052, minor_radius=0.011, location=(0, 0, 0.64)); tr = bpy.context.active_object; tr.data.materials.append(TEAL_D); smooth(tr)
+for s in (-1, 1):
+    a = sphere('sleeve', (0.135 * s, 0, 0.5), (0.045, 0.045, 0.13), TEAL); a.rotation_euler = (0, 0.15 * s, 0)
+
+# ---------- world, lights, cameras
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; N = nt.nodes; N.clear()
+tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); cr = N.new('ShaderNodeValToRGB'); bg = N.new('ShaderNodeBackground'); ou = N.new('ShaderNodeOutputWorld')
+cr.color_ramp.elements[0].color = lin('#FFE7C7'); cr.color_ramp.elements[1].color = lin('#BFDDEE')
+bg.inputs[1].default_value = 0.9
+nt.links.new(tc.outputs['Window'], sp.inputs[0]); nt.links.new(sp.outputs[1], cr.inputs[0]); nt.links.new(cr.outputs[0], bg.inputs[0]); nt.links.new(bg.outputs[0], ou.inputs[0])
+
+def area(name, loc, size, energy, color):
+    l = bpy.data.lights.new(name, 'AREA'); l.size = size; l.energy = energy; l.color = color
+    o = bpy.data.objects.new(name, l); col.objects.link(o); o.location = loc
+    o.rotation_euler = (HC - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+area('key', (1.4, -1.6, 1.7), 1.2, 400, (1, .93, .85))
+area('fill', (-1.6, -1.2, 1.0), 2.0, 120, (.85, .9, 1))
+area('rim_cool', (-0.9, 1.3, 1.5), 1.0, 300, (.8, .85, 1))
+area('rim_warm', (1.0, 1.2, 1.2), 0.8, 150, (1, .85, .7))
+
+def camera(name, loc, target, focus):
+    cd = bpy.data.cameras.new(name); cd.lens = 65; cd.sensor_width = 36
+    cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.8
+    o = bpy.data.objects.new(name, cd); col.objects.link(o); o.location = loc
+    o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+    cd.dof.focus_distance = (focus - Vector(loc)).length; return o
+eyeR, _ = surf(0.36, -1, -0.02)
+cam34 = camera('cam_34', (0.72, -1.42, 0.97), (0, 0, 0.84), eyeR)
+camF = camera('cam_front', (0, -1.6, 0.88), (0, 0, 0.84), eyeR)
+
+# ---------- render both engines, both views, and time them
+sc.render.resolution_x = 1920; sc.render.resolution_y = 1080; sc.render.fps = 24
+try: sc.view_settings.view_transform = 'Khronos PBR Neutral'
+except Exception as e: print('cm', e)
+
+def setup_cycles():
+    sc.render.engine = 'CYCLES'
+    pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices()
+    for d in pr.devices: d.use = (d.type == 'METAL')
+    c = sc.cycles; c.device = 'GPU'; c.samples = 128; c.use_adaptive_sampling = True; c.adaptive_threshold = .02
+    c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
+    c.max_bounces = 8; c.transmission_bounces = 8; c.transparent_max_bounces = 16
+
+def setup_eevee():
+    sc.render.engine = 'BLENDER_EEVEE'; e = sc.eevee; e.taa_render_samples = 64
+    for k in ('use_raytracing', 'use_shadows'):
+        try: setattr(e, k, True)
+        except Exception as ex: print('eevee', k, ex)
+
+times = {}
+for eng, setup in (('cycles', setup_cycles), ('eevee', setup_eevee)):
+    setup()
+    for cname, cam in (('34', cam34), ('front', camF)):
+        sc.camera = cam; sc.render.filepath = REN + f'TLM_CHR_Ayaan_headtest_v01_{cname}_{eng}.png'
+        t = time.time(); bpy.ops.render.render(write_still=True)
+        times[f'{eng}_{cname}'] = round(time.time() - t, 1); print('DONE', eng, cname, times[f'{eng}_{cname}'], flush=True)
+json.dump(times, open(REN + 'TLM_CHR_Ayaan_headtest_v01_times.json', 'w'), indent=1)
+bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+print('ALLDONE', flush=True)
