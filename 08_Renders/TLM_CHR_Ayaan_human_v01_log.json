@@ -1,0 +1,23 @@
+{
+ "skin": "young_asian_male",
+ "Eyes": "high-poly.mhclo",
+ "Eyebrows": "eyebrow001.mhclo",
+ "Eyelashes": "eyelashes01.mhclo",
+ "Hair": "short02.mhclo",
+ "Clothes": "male_casualsuit01.mhclo",
+ "height_m": 0.999,
+ "times": {
+  "cycles_34": 14.3,
+  "cycles_front": 12.5,
+  "eevee_34": 5.3,
+  "eevee_front": 1.7
+ },
+ "objects": [
+  "Ayaan_body",
+  "Ayaan_body.eyebrow001",
+  "Ayaan_body.eyelashes01",
+  "Ayaan_body.high-poly",
+  "Ayaan_body.male_casualsuit01",
+  "Ayaan_body.short02"
+ ]
+}
