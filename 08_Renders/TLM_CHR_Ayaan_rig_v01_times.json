@@ -1,0 +1,12 @@
+{
+ "exp_neutral": 4.7,
+ "exp_happy": 4.7,
+ "exp_excited": 4.6,
+ "exp_curious": 4.6,
+ "exp_surprised": 4.6,
+ "exp_sad": 4.6,
+ "exp_sheepish": 4.6,
+ "exp_laughing": 4.7,
+ "exp_sleepy": 4.6,
+ "wave_cycles": 13.6
+}

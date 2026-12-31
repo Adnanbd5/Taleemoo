@@ -18,3 +18,10 @@ UPDATE 31 Dec 2026: owner chose the soft cartoon look of head test v04 instead o
 
 ## Outfit (31 Dec 2026)
 Deep teal panjabi (knee-length tunic) with long sleeves, mandarin collar, front placket with small gold buttons and a darker teal hem border; white pyjama trousers; white trainers. A t-shirt version (body v02) is kept as an alternative.
+
+## Rig v01 (31 Dec 2026)
+File: 02_Characters/Ayaan/TLM_CHR_Ayaan_rig_v01.blend (built by 12_Scripts/ayaan_rig_v01.py).
+- Skeleton "Ayaan_rig": hips, spine, neck, head, upper_arm/forearm/hand .L/.R, thigh/shin/foot .L/.R. Body is one mesh weighted to it; head and face follow the head bone.
+- Face dials (custom properties on Ayaan_rig): mouth_smile_big, mouth_frown, mouth_flat, mouth_sheepish, mouth_open_wide, mouth_open_o, brow_raise_L/R, brow_worried, brow_frown, lid_close_L/R.
+- Expression presets saved as actions marked as assets: TLM_Ayaan_EXP_neutral, happy, excited, curious, surprised, sad, sheepish, laughing, sleepy.
+- Known issue: "laughing" closed eyes show a ring; needs a proper closed-eye shape.
