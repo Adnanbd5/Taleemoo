@@ -32,3 +32,7 @@ File: 02_Characters/Ayaan/TLM_CHR_Ayaan_rig_v02.blend (12_Scripts/ayaan_rig_v02.
 - Open mouth shows teeth and tongue.
 - Body pose presets (actions marked as assets): TLM_Ayaan_POSE_wave, TLM_Ayaan_POSE_dua, TLM_Ayaan_POSE_walk.
 - Known issues: closed-eye lids show a faint round outline; dua palms face outwards rather than up; panjabi skirt does not follow the legs (blocks sitting poses).
+
+## Voice (31 Dec 2026)
+Owner chose ElevenLabs library voice "Bholu – Cute, Innocent Kids Character" (voice_id 5krdMTA5HonvWAlY2vSx), model eleven_v4, speaking Bengali. Starter plan (commercial licence). Pilot line 01 generated: 8.56 s.
+Note: Bholu is a Hindi-made voice; check Bengali pronunciation. Fallback: design a custom Bengali boy voice.
