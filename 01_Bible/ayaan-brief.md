@@ -13,4 +13,4 @@ Not yet approved: skin tone, eye colour and final outfit details (to be set duri
 ## Style rule (31 Dec 2026, applies to all characters)
 Characters look like real human children and adults, as a gentle cartoon, so children feel connected.
 Human proportions, lightly stylised (slightly larger head and eyes). Real nose, lips, ears, neck, hands. Natural hair, everyday clothes. Nothing extravagant.
-This replaces the earlier storybook-toy proportions. Head tests v01–v04 are toy-proportioned and are superseded.
+UPDATE 31 Dec 2026: owner chose the soft cartoon look of head test v04 instead of a realistic human base, because children attach more to it. Cartoon head and big expressive eyes, human-child features, everyday clothes, nothing extravagant. Head test v04 is the current reference. The MPFB human base (human_v01) is set aside.
